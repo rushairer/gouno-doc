@@ -52,7 +52,8 @@ for item in a.images.split(','):
     sbom=json.loads((root/name).read_bytes())
     for component in sbom.get('components',[]):
      if component.get('name')=='stdlib':matched.append(component.get('version'))
-  assert matched and all(v in ['go1.27.4','1.27.4'] for v in matched),('unpatched/missing Go compiler SBOM',kind,matched)
+  required=['go1.27.5','1.27.5'] if (a.repo=='rushairer/gosso-admin' and a.tag.startswith('v1.0.')) else ['go1.27.4','1.27.4']
+  assert matched and all(v in required for v in matched),('missing or unexpected Go compiler SBOM',kind,'required',required,'matched',matched)
 
  token=json.loads(read('https://ghcr.io/token?'+urllib.parse.urlencode({'service':'ghcr.io','scope':f'repository:{repo}:pull'})))['token'];headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json'}
  def blob(typ,dgst):
