@@ -12,6 +12,10 @@ on:
         description: Exact accepted release commit SHA
         type: string
         required: true
+      release_tag:
+        description: Exact release tag; leave empty to use the repository's historical default
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -33,21 +37,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TARGET_REPO: ${{ inputs.repository }}
           SOURCE_SHA: ${{ inputs.source_sha }}
+          RELEASE_TAG_INPUT: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
           case "$TARGET_REPO" in
             gosso)
-              RELEASE_TAG=v1.7.2
+              RELEASE_TAG="${RELEASE_TAG_INPUT:-v1.7.2}"
               RELEASE_WORKFLOW=release.yml
               RELEASE_IMAGES=gosso=ghcr.io/rushairer/gosso
               ;;
             gosso-admin)
-              RELEASE_TAG=v0.7.25
+              RELEASE_TAG="${RELEASE_TAG_INPUT:-v0.7.25}"
               RELEASE_WORKFLOW=images.yml
               RELEASE_IMAGES=frontend=ghcr.io/rushairer/gosso-admin-frontend,frontend-identity-admin=ghcr.io/rushairer/gosso-admin-frontend-identity-admin,seed=ghcr.io/rushairer/gosso-admin-seed
               ;;
             gouno-blog)
-              RELEASE_TAG=v1.6.0
+              RELEASE_TAG="${RELEASE_TAG_INPUT:-v1.6.0}"
               RELEASE_WORKFLOW=publish-images.yml
               RELEASE_IMAGES=backend=ghcr.io/rushairer/gouno-blog-backend,frontend=ghcr.io/rushairer/gouno-blog-frontend,seed=ghcr.io/rushairer/gouno-blog-seed
               ;;
